@@ -715,6 +715,17 @@
     </div>
   </div>
 
+  <!-- 立即检查登录状态 -->
+  <script>
+    // 在任何其他脚本加载前立即检查认证
+    (function() {
+      const password = localStorage.getItem('sora_password');
+      if (!password) {
+        window.location.href = '/login.html';
+      }
+    })();
+  </script>
+  
   <script src="app.js"></script>
 </body>
 </html>
