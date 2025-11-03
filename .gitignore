@@ -1,0 +1,27 @@
+node_modules/
+downloads/
+logs/
+uploads/
+*.log
+.DS_Store
+
+# 用户数据和配置
+usage.json
+config.json
+
+# PM2
+.pm2/
+pids/
+*.pid
+*.seed
+
+# 临时文件
+*.tmp
+*.bak
+*.backup
+
+# IDE 配置
+.vscode/
+.idea/
+*.swp
+*.swo

@@ -1,0 +1,38 @@
+{
+  "name": "sora-cli",
+  "version": "1.0.0",
+  "description": "Sora2 API CLI tool for batch video generation with multi-user quota management",
+  "main": "index.js",
+  "bin": {
+    "sora": "./index.js"
+  },
+  "scripts": {
+    "start": "node index.js",
+    "server": "node server/index.js",
+    "pm2:start": "pm2 start ecosystem.config.js",
+    "pm2:stop": "pm2 stop sora-cli-server",
+    "pm2:restart": "pm2 restart sora-cli-server",
+    "pm2:delete": "pm2 delete sora-cli-server",
+    "pm2:logs": "pm2 logs sora-cli-server",
+    "pm2:monit": "pm2 monit",
+    "pm2:status": "pm2 status"
+  },
+  "keywords": ["sora", "video", "cli", "ai", "quota", "multi-user"],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "axios": "^1.6.0",
+    "commander": "^11.1.0",
+    "chalk": "^4.1.2",
+    "ora": "^5.4.1",
+    "cli-progress": "^3.12.0",
+    "form-data": "^4.0.0",
+    "fluent-ffmpeg": "^2.1.2",
+    "express": "^4.18.2",
+    "ws": "^8.14.2",
+    "multer": "^1.4.5-lts.1"
+  },
+  "devDependencies": {
+    "pm2": "^5.3.0"
+  }
+}

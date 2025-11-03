@@ -1,0 +1,44 @@
+{
+  "apiKey": "sk-your-api-key-here",
+  "apiHost": "https://grsai.dakka.com.cn",
+  "uploadHost": "https://api.grsai.com",
+  "authorization": "your-jwt-token-here",
+  "downloadDir": "./downloads",
+  "continuousMode": false,
+  "batchSize": 5,
+  "retryLimit": 3,
+  "pollInterval": 5000,
+  "passwords": [
+    {
+      "password": "admin123",
+      "dailyLimit": 10,
+      "description": "管理员账号"
+    },
+    {
+      "password": "user001",
+      "dailyLimit": 5,
+      "description": "普通用户1"
+    },
+    {
+      "password": "user002",
+      "dailyLimit": 5,
+      "description": "普通用户2"
+    },
+    {
+      "password": "test",
+      "dailyLimit": 1,
+      "description": "测试账号"
+    }
+  ],
+  "videos": [
+    {
+      "prompt": "一只可爱的猫咪在阳光下玩耍",
+      "aspectRatio": "16:9",
+      "duration": 10,
+      "size": "large",
+      "count": 1,
+      "url": "",
+      "localImagePath": ""
+    }
+  ]
+}

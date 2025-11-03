@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>管理员面板 - Sora CLI</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .header {
+      background: rgba(255, 255, 255, 0.95);
+      padding: 30px;
+      border-radius: 20px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    h1 {
+      color: #667eea;
+      font-size: 32px;
+    }
+
+    .btn {
+      padding: 12px 24px;
+      border: none;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 20px;
+      padding: 25px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+      margin-bottom: 20px;
+    }
+
+    .card-title {
+      font-size: 20px;
+      font-weight: 600;
+      color: #333;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th, td {
+      padding: 15px;
+      text-align: left;
+      border-bottom: 1px solid #e0e0e0;
+    }
+
+    th {
+      background: #f9f9f9;
+      font-weight: 600;
+      color: #333;
+    }
+
+    .progress-bar-container {
+      background: #e0e0e0;
+      height: 8px;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+      transition: width 0.3s ease;
+    }
+
+    .status-badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .status-good {
+      background: #d4edda;
+      color: #155724;
+    }
+
+    .status-warning {
+      background: #fff3cd;
+      color: #856404;
+    }
+
+    .status-danger {
+      background: #f8d7da;
+      color: #721c24;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>👤 用户配额管理</h1>
+      <a href="/index.html" class="btn btn-primary">← 返回主页</a>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📊 用户列表</div>
+      <table id="userTable">
+        <thead>
+          <tr>
+            <th>描述</th>
+            <th>每日限额</th>
+            <th>已使用</th>
+            <th>剩余</th>
+            <th>使用率</th>
+            <th>状态</th>
+          </tr>
+        </thead>
+        <tbody id="userTableBody">
+          <tr>
+            <td colspan="6" style="text-align: center; padding: 40px;">
+              加载中...
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📈 使用统计</div>
+      <div id="statsContent">
+        <p style="text-align: center; color: #999; padding: 40px;">
+          加载中...
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 从配置文件加载密码列表
+    async function loadConfig() {
+      try {
+        const response = await fetch('/api/config');
+        const config = await response.json();
+        return config.passwords || [];
+      } catch (error) {
+        console.error('加载配置失败:', error);
+        return [];
+      }
+    }
+
+    // 加载使用记录
+    async function loadUsage() {
+      try {
+        const response = await fetch('/usage.json');
+        if (response.ok) {
+          return await response.json();
+        }
+        return {};
+      } catch (error) {
+        console.error('加载使用记录失败:', error);
+        return {};
+      }
+    }
+
+    // 获取今天的日期
+    function getTodayKey() {
+      const now = new Date();
+      const year = now.getFullYear();
+      const month = String(now.getMonth() + 1).padStart(2, '0');
+      const day = String(now.getDate()).padStart(2, '0');
+      return `${year}-${month}-${day}`;
+    }
+
+    // 渲染用户表格
+    async function renderUserTable() {
+      const passwords = await loadConfig();
+      const usage = await loadUsage();
+      const today = getTodayKey();
+
+      if (passwords.length === 0) {
+        document.getElementById('userTableBody').innerHTML = `
+          <tr>
+            <td colspan="6" style="text-align: center; color: #999; padding: 40px;">
+              暂无用户配置
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      const rows = passwords.map(pwd => {
+        const key = `${pwd.password}_${today}`;
+        const used = usage[key] || 0;
+        const remaining = pwd.dailyLimit - used;
+        const percentage = (used / pwd.dailyLimit * 100).toFixed(1);
+        
+        let statusClass = 'status-good';
+        let statusText = '充足';
+        
+        if (percentage >= 100) {
+          statusClass = 'status-danger';
+          statusText = '已用完';
+        } else if (percentage >= 70) {
+          statusClass = 'status-warning';
+          statusText = '接近上限';
+        }
+
+        return `
+          <tr>
+            <td><strong>${pwd.description}</strong></td>
+            <td>${pwd.dailyLimit}</td>
+            <td>${used}</td>
+            <td>${remaining}</td>
+            <td>
+              <div class="progress-bar-container" style="width: 100px;">
+                <div class="progress-bar" style="width: ${Math.min(percentage, 100)}%"></div>
+              </div>
+              <div style="font-size: 12px; color: #666; margin-top: 4px;">${percentage}%</div>
+            </td>
+            <td><span class="status-badge ${statusClass}">${statusText}</span></td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('userTableBody').innerHTML = rows;
+
+      // 渲染统计信息
+      const totalLimit = passwords.reduce((sum, pwd) => sum + pwd.dailyLimit, 0);
+      const totalUsed = passwords.reduce((sum, pwd) => {
+        const key = `${pwd.password}_${today}`;
+        return sum + (usage[key] || 0);
+      }, 0);
+      const totalRemaining = totalLimit - totalUsed;
+      const avgUsage = ((totalUsed / totalLimit) * 100).toFixed(1);
+
+      document.getElementById('statsContent').innerHTML = `
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px;">
+          <div style="background: #f9f9f9; padding: 20px; border-radius: 12px;">
+            <div style="font-size: 14px; color: #666; margin-bottom: 8px;">总限额</div>
+            <div style="font-size: 32px; font-weight: 700; color: #667eea;">${totalLimit}</div>
+          </div>
+          <div style="background: #f9f9f9; padding: 20px; border-radius: 12px;">
+            <div style="font-size: 14px; color: #666; margin-bottom: 8px;">已使用</div>
+            <div style="font-size: 32px; font-weight: 700; color: #f39c12;">${totalUsed}</div>
+          </div>
+          <div style="background: #f9f9f9; padding: 20px; border-radius: 12px;">
+            <div style="font-size: 14px; color: #666; margin-bottom: 8px;">剩余</div>
+            <div style="font-size: 32px; font-weight: 700; color: #27ae60;">${totalRemaining}</div>
+          </div>
+          <div style="background: #f9f9f9; padding: 20px; border-radius: 12px;">
+            <div style="font-size: 14px; color: #666; margin-bottom: 8px;">平均使用率</div>
+            <div style="font-size: 32px; font-weight: 700; color: #e74c3c;">${avgUsage}%</div>
+          </div>
+        </div>
+      `;
+    }
+
+    // 初始化
+    renderUserTable();
+    
+    // 每30秒刷新一次
+    setInterval(renderUserTable, 30000);
+  </script>
+</body>
+</html>
